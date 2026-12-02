@@ -11,7 +11,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
-- `scitex-git mirror export` / `mirror check-tracked` CLI (new `scitex-git`
+- `scitex-git mirror export` / `mirror validate` CLI (new `scitex-git`
   entry point) and the `scitex_git.mirror` API: keep a repository private
   and publish a one-way public mirror with its own history. GitHub
   visibility is per repository, not per branch. `.scitex/git/publish.yaml`

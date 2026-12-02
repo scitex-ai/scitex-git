@@ -37,7 +37,7 @@ scan:
 ## Commands
 
 ```bash
-scitex-git mirror check-tracked                       # tracked paths the config denies (exit 1 if any)
+scitex-git mirror validate                       # tracked paths the config denies (exit 1 if any)
 scitex-git mirror export --out /tmp/tree              # build + scan only
 scitex-git mirror export --out /tmp/tree \
     --public-clone ../name-public --tag paper-v0.1 --push
@@ -59,7 +59,7 @@ Python: `from scitex_git.mirror import load_config, export, commit_export, check
 ## Practice
 
 - Put every denied path in `.gitignore` too, so it never becomes tracked;
-  run `check-tracked` before pushing (e.g. from a pre-push hook).
+  run `scitex-git mirror validate` before pushing (e.g. from a pre-push hook).
 - Create the public repository empty; the first export is its root commit.
 - Redaction changes file content, so hashes of redacted files differ from the
   private commit. The export commit lists them.
