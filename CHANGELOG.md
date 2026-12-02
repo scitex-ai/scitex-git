@@ -7,6 +7,23 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.0] — 2026-12-03
+
+### Added
+
+- `scitex-git mirror export` / `mirror check-tracked` CLI (new `scitex-git`
+  entry point) and the `scitex_git.mirror` API: keep a repository private
+  and publish a one-way public mirror with its own history. GitHub
+  visibility is per repository, not per branch. `.scitex/git/publish.yaml`
+  declares the denylist (and optional allowlist), overlays, redactions,
+  license, carried tag patterns and scans. The export is built from tracked
+  files only and scanned: denied paths, LICENSE, gitleaks or detect-secrets,
+  private IPs, declared internal names, e-mail outside the allowlist, and an
+  optional leak check. Only when every scan is clean is it committed as one
+  new public commit citing the private SHA and tags. Committing requires
+  `--yes`; `--dry-run` builds and scans only. Existing public tags are never
+  moved.
+
 ## [0.2.0] — 2026-05-08
 
 ### Added

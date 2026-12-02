@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "scitex-git"
-version = "0.3.2"
+version = "0.4.0"
 description = "Git + GitHub Actions utilities (clone, branch, commit, retry, remote helpers, gh secrets/variables with SHA256 sidecar) — standalone module from the SciTeX ecosystem"
 readme = "README.md"
 license = "AGPL-3.0-only"
@@ -24,6 +24,8 @@ classifiers = [
 ]
 dependencies = [
     "GitPython>=3.1",
+    "click>=8.0",
+    "pyyaml>=6.0",
     "scitex-logging>=0.2.5",
 ]
 
@@ -44,6 +46,9 @@ docs = [
 all = [
     "scitex-git[dev,docs]",
 ]
+
+[project.scripts]
+scitex-git = "scitex_git._cli:main"
 
 [project.urls]
 Homepage = "https://github.com/ywatanabe1989/scitex-git"
