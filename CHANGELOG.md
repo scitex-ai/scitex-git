@@ -7,6 +7,15 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.1] — 2026-12-03
+
+### Changed
+
+- The release workflow runs on the shared `scitex-ai/.github` `sif-exec`
+  action (pinned SIF by path and digest), as other leaf packages do. It
+  replaces the vendored `.github/ci/exec-in-sif.sh`, which failed on the
+  company runners (`mkdir /data`) and blocked the v0.3.2 and v0.4.0 releases.
+
 ### Fixed
 
 - `scitex-git mirror export` never exports `.scitex/git/publish.yaml` itself:
