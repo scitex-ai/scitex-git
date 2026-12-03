@@ -102,15 +102,54 @@ def _commit(
         return
     git(clone, "commit", "-q", "-m", message)
     result.public_sha = git(clone, "rev-parse", "HEAD").strip()
+    if push and cfg.push_via == "pr":
+        result.public_sha = _land_via_pr(clone, result, message)
     for tag in tags:
-        git(clone, "tag", "-a", tag, "-m", message)
+        git(clone, "tag", "-a", tag, result.public_sha, "-m", message)
         result.public_tags.append(tag)
     if push:
-        branch = git(clone, "rev-parse", "--abbrev-ref", "HEAD").strip()
-        git(clone, "push", "-q", "origin", f"HEAD:refs/heads/{branch}")
+        if cfg.push_via == "direct":
+            branch = git(clone, "rev-parse", "--abbrev-ref", "HEAD").strip()
+            git(clone, "push", "-q", "origin", f"HEAD:refs/heads/{branch}")
         for tag in tags:
             git(clone, "push", "-q", "origin", f"refs/tags/{tag}")
         result.pushed = True
+
+
+def _land_via_pr(clone: Path, result: ExportResult, message: str) -> str:
+    """Land the export commit through a pull request on the public repository.
+
+    For hosts or organisations that forbid pushing to the default branch: the
+    commit goes to ``export/<private-sha12>``, a PR is opened and merged by
+    GitHub with a rebase (history stays linear), the branch is deleted, and
+    the merged commit is checked to carry exactly the exported tree. Needs
+    the ``gh`` CLI, authenticated for the public repository.
+    """
+    import shutil
+    import subprocess
+
+    if shutil.which("gh") is None:
+        raise RuntimeError("push_via: pr needs the GitHub CLI (gh) on PATH")
+    base = git(clone, "rev-parse", "--abbrev-ref", "HEAD").strip()
+    branch = f"export/{result.private_sha[:12]}"
+    tree = git(clone, "rev-parse", "HEAD^{tree}").strip()
+    git(clone, "push", "-q", "origin", f"HEAD:refs/heads/{branch}")
+
+    def gh(*args: str) -> str:
+        proc = subprocess.run(["gh", *args], cwd=clone, capture_output=True, text=True)
+        if proc.returncode != 0:
+            raise RuntimeError(f"gh {' '.join(args[:2])} failed: {proc.stderr.strip()}")
+        return proc.stdout.strip()
+
+    title, _, body = message.partition("\n\n")
+    url = gh("pr", "create", "--base", base, "--head", branch, "--title", title, "--body", body)
+    gh("pr", "merge", url, "--rebase", "--delete-branch")
+    git(clone, "fetch", "-q", "origin", base)
+    merged = git(clone, "rev-parse", f"origin/{base}").strip()
+    if git(clone, "rev-parse", f"{merged}^{{tree}}").strip() != tree:
+        raise RuntimeError(f"merged commit {merged[:12]} does not carry the exported tree")
+    git(clone, "reset", "-q", "--hard", merged)
+    return merged
 
 
 def export(

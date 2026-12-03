@@ -412,3 +412,32 @@ def test_publish_config_is_never_exported(clean_export):
     exists = (out / ".scitex" / "git" / "publish.yaml").exists()
     # Assert
     assert not exists
+def test_unknown_push_via_is_rejected(tmp_path):
+    # Arrange
+    _write(tmp_path, ".scitex/git/publish.yaml", "push_via: force\n")
+
+    # Act
+    def load():
+        return load_config(tmp_path)
+
+    # Assert
+    with pytest.raises(MirrorConfigError, match="push_via"):
+        load()
+
+
+def test_push_via_pr_never_moves_main_when_the_pr_cannot_be_opened(repos, tmp_path):
+    # Arrange: a bare, non-GitHub remote, so `gh pr create` must fail.
+    priv, _sha, bare, clone = repos
+    export(load_config(priv), out=tmp_path / "t1", public_clone=clone, push=True)
+    before = _git(bare, "rev-parse", "main").strip()
+    _write(priv, ".scitex/git/publish.yaml", "push_via: pr\n" + CONFIG)
+    _write(priv, "src/more.py", "x = 1\n")
+    _commit_all(priv, "more")
+    _git(priv, "tag", "-d", "paper-v0.1")
+    # Act
+    try:
+        export(load_config(priv), out=tmp_path / "t2", public_clone=clone, push=True)
+    except RuntimeError:
+        pass
+    # Assert
+    assert _git(bare, "rev-parse", "main").strip() == before
