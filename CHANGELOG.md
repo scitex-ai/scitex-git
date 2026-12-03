@@ -7,6 +7,24 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.2] — 2026-12-03
+
+### Added
+
+- `push_via: pr` in `.scitex/git/publish.yaml`: land each export through a
+  pull request on the public repository instead of a direct push to its
+  default branch. The commit goes to `export/<private-sha12>`, GitHub merges
+  it with a rebase (history stays linear), the branch is deleted, the merged
+  commit is checked to carry exactly the exported tree, and tags are created
+  on it. For hosts or organisations that forbid pushing to `main`. Needs `gh`.
+
+### Fixed
+
+- Files the private repository tracks despite an ignore rule (force-added, e.g.
+  a compiled PDF) were exported but silently left out of the public commit,
+  because the exported `.gitignore` applied in the public clone. The export is
+  now committed with `git add --force`.
+
 ## [0.4.1] — 2026-12-03
 
 ### Changed

@@ -6,6 +6,7 @@ some material private publishes a separate public repository exported one way
 from its private one. This file declares that export::
 
     public_repo: owner/name-public       # target (informational; the clone is given)
+    push_via: direct                     # or pr: land each export through a merged PR
     ref: origin/develop                  # private commit exported by default
     tags: ["paper-v*", "abstract-*"]     # private tags carried over to the public commit
     include: []                          # path regexes; empty means every tracked file
@@ -63,6 +64,7 @@ class ScanConfig:
 class MirrorConfig:
     root: Path
     public_repo: str | None = None
+    push_via: str = "direct"
     ref: str = "HEAD"
     tags: tuple = ()
     include: tuple = ()
@@ -103,6 +105,12 @@ def _strs(data: dict, key: str) -> tuple:
     return tuple(value)
 
 
+def _push_via(value) -> str:
+    if value not in ("direct", "pr"):
+        raise MirrorConfigError("push_via must be 'direct' or 'pr'")
+    return value
+
+
 def load_config(root: Path, path: Path | None = None) -> MirrorConfig:
     """Read and validate ``<root>/.scitex/git/publish.yaml`` (or ``path``)."""
     root = Path(root).resolve()
@@ -116,6 +124,7 @@ def load_config(root: Path, path: Path | None = None) -> MirrorConfig:
         raise MirrorConfigError("publish config must be a mapping")
     unknown = set(data) - {
         "public_repo",
+        "push_via",
         "ref",
         "tags",
         "include",
@@ -172,6 +181,7 @@ def load_config(root: Path, path: Path | None = None) -> MirrorConfig:
     return MirrorConfig(
         root=root,
         public_repo=data.get("public_repo"),
+        push_via=_push_via(data.get("push_via", "direct")),
         ref=data.get("ref", "HEAD"),
         tags=_strs(data, "tags"),
         include=tuple(_compile(p, "include") for p in _strs(data, "include")),
