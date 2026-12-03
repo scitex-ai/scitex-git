@@ -455,3 +455,19 @@ def test_force_tracked_ignored_file_reaches_the_public_commit(repos, tmp_path):
         "paper/manuscript.pdf"
         in _git(bare, "ls-tree", "-r", "--name-only", "main").split()
     )
+def test_files_written_by_the_leak_check_never_reach_the_public_commit(repos, tmp_path):
+    # Arrange: a passing leak check that writes into its working tree.
+    priv, _sha, bare, clone = repos
+    _write(
+        priv,
+        ".scitex/git/publish.yaml",
+        CONFIG + "  leak_check: mkdir -p staged && touch staged/skill.md\n",
+    )
+    _commit_all(priv, "leak check writes a file")
+    # Act
+    export(load_config(priv), out=tmp_path / "tree", public_clone=clone, push=True)
+    # Assert
+    assert (
+        "staged/skill.md"
+        not in _git(bare, "ls-tree", "-r", "--name-only", "main").split()
+    )

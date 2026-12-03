@@ -173,9 +173,15 @@ def scan_internal(cfg: MirrorConfig, out: Path) -> list:
 def scan_leak_check(cfg: MirrorConfig, out: Path) -> list:
     if not cfg.scan.leak_check:
         return []
-    proc = subprocess.run(
-        cfg.scan.leak_check, shell=True, cwd=out, capture_output=True, text=True
-    )
+    # Run in a disposable copy: a leak check may write into its working tree
+    # (staged files, bytecode caches), and the export must stay exactly the
+    # scanned selection.
+    with tempfile.TemporaryDirectory() as tmp:
+        work = Path(tmp) / "export"
+        shutil.copytree(out, work, symlinks=True)  # stx-allow: STX-IO018 (scratch copy)
+        proc = subprocess.run(
+            cfg.scan.leak_check, shell=True, cwd=work, capture_output=True, text=True
+        )
     if proc.returncode == 0:
         return []
     tail = (proc.stdout + proc.stderr).strip().splitlines()[-5:]
