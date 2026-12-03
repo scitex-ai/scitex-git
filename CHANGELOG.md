@@ -7,6 +7,14 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.3] — 2026-12-03
+
+### Fixed
+
+- The `leak_check` command now runs in a disposable copy of the export tree.
+  It used to run in the tree itself, so files it wrote (staged skills,
+  `__pycache__`) were committed to the public mirror without being scanned.
+
 ## [0.4.2] — 2026-12-03
 
 ### Added
