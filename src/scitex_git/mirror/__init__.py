@@ -63,7 +63,7 @@ def check_tracked(cfg: MirrorConfig, ref: str = "HEAD") -> list:
     becomes tracked is usually an accident; a pre-push hook can run this.
     """
     sha = git(cfg.root, "rev-parse", ref).strip()
-    return select(cfg, sha)[1]
+    return [p for p in select(cfg, sha)[1] if p != CONFIG_RELPATH.as_posix()]
 
 
 def _commit(

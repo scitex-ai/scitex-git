@@ -7,7 +7,7 @@ import os
 import subprocess
 from pathlib import Path
 
-from ._config import MirrorConfig
+from ._config import CONFIG_RELPATH, MirrorConfig
 
 
 def git(root: Path, *args: str) -> str:
@@ -32,6 +32,10 @@ def tracked_entries(root: Path, sha: str) -> list:
 
 
 def denied(cfg: MirrorConfig, path: str, denylist: list) -> bool:
+    # The publish config describes the private side (the names it redacts,
+    # the paths it denies), so it is never exported.
+    if path == CONFIG_RELPATH.as_posix():
+        return True
     if cfg.include and not any(rx.search(path) for rx in cfg.include):
         return True
     return any(rx.search(path) for rx in denylist)
