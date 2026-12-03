@@ -40,7 +40,6 @@ scan:
 """
 
 EXPECTED_FILES = [
-    ".scitex/git/publish.yaml",
     "LICENSE",
     "README.md",
     "config/heldout.txt",
@@ -404,3 +403,12 @@ def test_cli_without_yes_refuses_to_commit(repos, tmp_path):
     res = CliRunner().invoke(main, [*args, "--public-clone", str(clone), "--push"])
     # Assert
     assert (res.exit_code, _git(bare, "branch", "--list")) == (2, "")
+
+
+def test_publish_config_is_never_exported(clean_export):
+    # Arrange
+    _result, out, _sha, _bare = clean_export
+    # Act
+    exists = (out / ".scitex" / "git" / "publish.yaml").exists()
+    # Assert
+    assert not exists

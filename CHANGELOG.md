@@ -7,6 +7,12 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- `scitex-git mirror export` never exports `.scitex/git/publish.yaml` itself:
+  it describes the private side (the names it redacts, the paths it denies).
+  `mirror validate` does not report it.
+
 ## [0.4.0] — 2026-12-03
 
 ### Added
