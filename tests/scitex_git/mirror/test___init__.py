@@ -441,3 +441,17 @@ def test_push_via_pr_never_moves_main_when_the_pr_cannot_be_opened(repos, tmp_pa
         pass
     # Assert
     assert _git(bare, "rev-parse", "main").strip() == before
+def test_force_tracked_ignored_file_reaches_the_public_commit(repos, tmp_path):
+    # Arrange: the private side tracks a file its own .gitignore ignores.
+    priv, _sha, bare, clone = repos
+    _write(priv, ".gitignore", "*.pdf\n")
+    _write(priv, "paper/manuscript.pdf", "%PDF-1.5 stub\n")
+    _git(priv, "add", "-f", "paper/manuscript.pdf")
+    _commit_all(priv, "track the compiled PDF")
+    # Act
+    export(load_config(priv), out=tmp_path / "tree", public_clone=clone, push=True)
+    # Assert
+    assert (
+        "paper/manuscript.pdf"
+        in _git(bare, "ls-tree", "-r", "--name-only", "main").split()
+    )

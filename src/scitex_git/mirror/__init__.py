@@ -94,7 +94,9 @@ def _commit(
         f"Redacted (content differs from the private commit): {', '.join(result.redacted_files) or 'none'}\n"
         "One-way export by `scitex-git mirror export`."
     )
-    git(clone, "add", "-A")
+    # --force: the export set is exactly what must be committed, including
+    # files the private side tracks despite an ignore rule (git add -f).
+    git(clone, "add", "-A", "--force")
     if not git(clone, "status", "--porcelain").strip():
         result.findings.append(
             "export is identical to the public HEAD; nothing to commit"

@@ -18,6 +18,13 @@ versions follow [Semantic Versioning](https://semver.org/).
   commit is checked to carry exactly the exported tree, and tags are created
   on it. For hosts or organisations that forbid pushing to `main`. Needs `gh`.
 
+### Fixed
+
+- Files the private repository tracks despite an ignore rule (force-added, e.g.
+  a compiled PDF) were exported but silently left out of the public commit,
+  because the exported `.gitignore` applied in the public clone. The export is
+  now committed with `git add --force`.
+
 ## [0.4.1] — 2026-12-03
 
 ### Changed
