@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs INSIDE the reused scitex-ci SIF (apptainer exec — invoked via
-# exec-in-sif.sh). Builds scitex-git's wheel + sdist into ./dist/.
+# the shared sif-exec action). Builds scitex-git's wheel + sdist into ./dist/.
 #
 # WHY build in the SIF: the self-hosted Spartan runner has no Python on the
 # bare node (the whole reason the old `actions/setup-python@v5` step failed:
@@ -32,7 +32,7 @@ export LC_ALL=C.UTF-8 LANG=C.UTF-8
 # NOT resolve inside the container). Node-local /tmp is writable + ephemeral.
 TMPDIR="/tmp/build-scitex_git-${GITHUB_RUN_ID:-0}-${GITHUB_RUN_ATTEMPT:-0}-$V"
 export TMPDIR
-rm -rf "$TMPDIR"
+rm -rf "${TMPDIR:?}"
 mkdir -p "$TMPDIR/site" "$TMPDIR/uv-cache"
 
 # The compute-node $HOME is RO inside the container — point every cache the

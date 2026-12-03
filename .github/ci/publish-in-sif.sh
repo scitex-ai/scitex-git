@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs INSIDE the reused scitex-ci SIF (apptainer exec — invoked via
-# exec-in-sif.sh). Publishes ./dist/* to PyPI via MANUAL OIDC Trusted
+# the shared sif-exec action). Publishes ./dist/* to PyPI via MANUAL OIDC Trusted
 # Publishing, then twine upload.
 #
 # WHY manual OIDC (not pypa/gh-action-pypi-publish): that action is a Docker
@@ -16,11 +16,11 @@
 #      scope-limited PyPI API token.
 #   3. twine upload dist/* with TWINE_USERNAME=__token__ and that minted token.
 #
-# This requires a Trusted Publisher to be configured on PyPI for
-# (project=scitex-git, owner=ywatanabe1989, repo=scitex-git,
-#  workflow=pypi-publish-and-github-release-on-tag.yml). It already is — the
-# previous releases published via the Docker action under the same trusted
-# publisher; only the *client* changes here, not PyPI's trust config.
+# PyPI must recognize the current org publisher for project=scitex-git,
+# owner=scitex-ai, repo=scitex-git, workflow=
+# pypi-publish-and-github-release-on-tag.yml, environment=pypi.
+# A successful normal OIDC exchange below establishes current trust;
+# previous personal-owner release attestations do not establish org trust.
 #
 # curl, python and (after a --target install) twine all live in the SIF.
 #
@@ -51,7 +51,7 @@ ls -l dist
 # --- writable scratch (compute-node HOME is RO inside the container) ---
 TMPDIR="/tmp/publish-scitex_git-${GITHUB_RUN_ID:-0}-${GITHUB_RUN_ATTEMPT:-0}-$V"
 export TMPDIR
-rm -rf "$TMPDIR"
+rm -rf "${TMPDIR:?}"
 mkdir -p "$TMPDIR/site" "$TMPDIR/uv-cache"
 export UV_CACHE_DIR="$TMPDIR/uv-cache"
 export XDG_CACHE_HOME="$TMPDIR"
