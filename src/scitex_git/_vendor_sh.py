@@ -18,9 +18,14 @@ from typing import Any, Dict, List, Sequence, Union
 
 import scitex_logging as slogging
 
-log = slogging.getLogger(__name__)
-
 CommandInput = Union[Sequence[str], List[str]]
+
+_out = slogging.getPlainConsole(__name__)
+
+
+def _echo(text: str) -> None:
+    """Echo captured output verbatim; ``emit`` appends the final newline."""
+    _out.emit(text[:-1] if text.endswith("\n") else text)
 
 
 def sh(
@@ -40,7 +45,7 @@ def sh(
     pretty = " ".join(shlex.quote(p) for p in cmd_list)
 
     if verbose:
-        log.info(f"$ {pretty}")
+        _out.emit(f"$ {pretty}")
 
     try:
         proc = subprocess.run(
@@ -77,14 +82,10 @@ def sh(
         }
 
     if verbose:
-        # Relay of subprocess bytes: a level prefix would corrupt the
-        # payload, so emit verbatim (single trailing newline) via the
-        # plain console. Exact bytes remain available in the result dict.
-        plain = slogging.getPlainConsole(__name__)
         if result["stdout"]:
-            plain.emit(result["stdout"].rstrip("\n"))
+            _echo(result["stdout"])
         if result["stderr"]:
-            plain.emit(result["stderr"].rstrip("\n"))
+            _echo(result["stderr"])
 
     if return_as == "dict":
         return result

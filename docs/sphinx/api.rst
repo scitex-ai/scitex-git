@@ -1,8 +1,5 @@
 API
 ===
 
-.. toctree::
-   :maxdepth: 2
-   :glob:
-
-   api/*
+.. automodule:: scitex_git
+   :members:

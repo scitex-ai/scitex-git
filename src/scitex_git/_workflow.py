@@ -66,9 +66,9 @@ def _rollback_commit(repo_path: Path, verbose: bool = True) -> None:
         Enable verbose output
     """
     import scitex_logging as slogging
-    from ._vendor_sh import sh
 
     from ._utils import _in_directory
+    from ._vendor_sh import sh
 
     logger = slogging.getLogger(__name__)
 

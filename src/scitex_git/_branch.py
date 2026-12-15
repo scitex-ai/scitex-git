@@ -17,11 +17,11 @@ Examples
 from pathlib import Path
 
 import scitex_logging as slogging
-from ._vendor_sh import sh
 
 from ._constants import EXIT_FAILURE, EXIT_SUCCESS
 from ._utils import _in_directory
 from ._validation import validate_branch_name, validate_path
+from ._vendor_sh import sh
 
 logger = slogging.getLogger(__name__)
 
