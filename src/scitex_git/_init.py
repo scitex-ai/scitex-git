@@ -9,10 +9,10 @@ Provides functions to initialize, find, and manage git repositories
 with different strategies (child, parent, origin).
 """
 
-import scitex_logging as slogging
 from pathlib import Path
 from typing import Optional
 
+import scitex_logging as slogging
 from git import InvalidGitRepositoryError, Repo
 
 logger = slogging.getLogger(__name__)

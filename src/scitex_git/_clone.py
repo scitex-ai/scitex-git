@@ -9,9 +9,9 @@ Git clone operations.
 from pathlib import Path
 
 import scitex_logging as slogging
-from ._vendor_sh import sh
 
 from ._constants import EXIT_FAILURE, EXIT_SUCCESS
+from ._vendor_sh import sh
 
 logger = slogging.getLogger(__name__)
 

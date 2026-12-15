@@ -34,9 +34,11 @@ from ._init import create_child_git, find_parent_git, init_git_repo, remove_chil
 from ._remote import get_head_hash, get_remote_url, is_cloned_from, ls_remote
 from ._retry import git_retry
 from ._workflow import setup_branches
+from . import mirror
 
 __all__ = [
     "__version__",
+    "mirror",
     "init_git_repo",
     "find_parent_git",
     "create_child_git",
