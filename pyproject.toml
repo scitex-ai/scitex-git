@@ -32,7 +32,8 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
     "pytest",
-    "pytest-cov",
+    "coverage[toml]>=7.10",  # patch = ["subprocess"] below
+    "pytest-cov>=7.0.0",
     "ruff",
     "scitex-dev>=0.11.7",
 ]
@@ -72,6 +73,7 @@ addopts = ["--disable-warnings"]
 parallel = true
 source = ["scitex_git"]
 concurrency = ["multiprocessing", "thread"]
+patch = ["subprocess"]
 
 [tool.ruff]
 target-version = "py39"
