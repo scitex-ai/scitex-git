@@ -51,6 +51,36 @@ Pure-stdlib core. `_vendor_sh.py` is intentionally tiny so the package
 has no `scitex.*` runtime dependency. The umbrella `scitex.git` import
 resolves through a `sys.modules` bridge.
 
+## Quick Start
+
+Find the Git repository above an analysis folder. Install Git first. The example creates a local repository.
+
+```bash
+pip install scitex-git
+```
+
+Copy this into `example.py` and run `python example.py`.
+
+```python
+from pathlib import Path
+
+from scitex_git import find_parent_git, git_init
+
+root = Path("practice-study").resolve()
+folder = root / "analysis"
+folder.mkdir(parents=True)
+git_init(root, verbose=False)
+print(find_parent_git(folder).name)
+```
+
+It prints:
+
+```text
+practice-study
+```
+
+Tested with 0.4.3.
+
 ## 1 Interfaces
 
 <details open>
